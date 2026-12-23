@@ -123,7 +123,7 @@ function external(a, url) {
 document
   .querySelectorAll("[data-social]")
   .forEach((a) => external(a, social[a.dataset.social]));
-$("#samples").hidden = $("#example").hidden = !example;
+$("#samples").hidden = !example;
 const route =
   '<path pathLength="1" d="M215 352 C235 326 221 321 249 310 S275 310 295 300 S349 309 357 287 S385 284 369 255 C363 242 378 230 400 230 S447 245 445 215 S512 205 533 181" fill="none" stroke="#001eb8" stroke-width="7" stroke-linecap="round"/>';
 const chair =
@@ -226,29 +226,21 @@ const symbols = [
 members.forEach((m, i) => {
   const item = document.createElement("div");
   item.className = "member";
-  item.dataset.icon = i % 4;
-  item.innerHTML =
-    '<button class="role" aria-controls="bio' +
-    i +
-    '" aria-expanded="false"><span class="symbol"><img src="/art/role' +
-    (i % 4) +
-    '.webp" alt=""><svg viewBox="0 0 304 312">' +
-    symbols[i % 4] +
-    "</svg></span>" +
-    (m.name || m.role) +
-    "</button><p>" +
-    (m.name ? m.role + " · " : "") +
-    m.area +
-    "</p><p>" +
-    m.stack +
-    '</p><a class="link">' +
-    m.contact +
-    '</a><div hidden class="bio" id="bio' +
-    i +
-    '">' +
-    m.bio +
-    "</div>";
-  external(item.querySelector("a"), m.url);
+  item.dataset.icon = m.icon;
+  item.innerHTML = `
+    <button class="role" aria-controls="bio${i}" aria-expanded="false">
+      <span class="symbol" aria-hidden="true">
+        <img src="/art/role${m.icon}.webp" alt="" width="304" height="312">
+        <svg viewBox="0 0 304 312">${symbols[m.icon]}</svg>
+      </span>
+      ${m.name}
+    </button>
+    <p lang="en">${m.role}</p>
+    <div hidden class="bio" id="bio${i}">
+      <p>${m.bio}</p>
+      ${m.url ? '<a class="link">' + m.contact + "</a>" : '<a class="link" href="#contact">Связаться с командой</a>'}
+    </div>`;
+  if (m.url) external(item.querySelector("a"), m.url);
   const b = item.querySelector("button"),
     bio = item.lastElementChild;
   b.onpointerenter = (e) => {

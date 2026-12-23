@@ -28,6 +28,20 @@ for (const width of [390, 1366]) {
       await page.keyboard.press("Escape");
       await expect(page.locator("dialog")).not.toBeVisible();
     }
+    await expect(page.locator(".role")).toHaveText([
+      "Матвей",
+      "Егор",
+      "Иван",
+      "Мария",
+      "Вадим",
+    ]);
+    await expect(page.locator(".member > p")).toHaveText([
+      "Team Lead",
+      "Backend",
+      "Design",
+      "ML Engineer / Frontend",
+      "Backend",
+    ]);
     await page.locator(".role").first().click();
     await expect(page.locator("#bio0")).toBeVisible();
     for (const type of ["project", "join"]) {
