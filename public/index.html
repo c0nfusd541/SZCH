@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SpaceZ — сайты и приложения для бизнеса</title>
+    <meta
+      name="description"
+      content="SpaceZ. Проектируем интерфейсы и пишем код. Проекты, команда и заявки на разработку."
+    />
+    <link rel="icon" href="/icon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/art/cyrillic.woff2"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#top" aria-label="SpaceZ — наверх">SpaceZ</a>
+        <button id="menu" aria-controls="links" aria-expanded="false">
+          Меню
+        </button>
+        <nav id="links" aria-label="Основное меню">
+          <a href="#projects">Проекты</a><a href="#team">Команда</a
+          ><a href="#contact">Контакты</a><a data-social="GitHub">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="wrap hero" aria-labelledby="title">
+        <div class="pitch">
+          <h1 id="title">Сайты<br />и приложения<br />для бизнеса.</h1>
+          <p>Проектируем интерфейсы и пишем код.</p>
+          <div class="actions">
+            <a class="btn" href="#project">Заказать проект</a
+            ><a class="link join" href="#join">Вступить в команду</a>
+          </div>
+        </div>
+        <div id="keys" role="group" aria-label="Клавиши SpaceZ"></div>
+        <button
+          id="sound"
+          aria-label="Звук клавиш"
+          aria-pressed="false"
+          title="Звук клавиш"
+        >
+          <svg
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 9h4l6-5v16l-6-5H3Z" />
+            <path class="off" d="m17 9 6 6m0-6-6 6" />
+            <path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+          </svg>
+        </button>
+      </section>
+      <section id="projects" class="wrap block">
+        <div class="line">
+          <h2>Проекты</h2>
+          <strong id="samples">Примеры кейсов</strong>
+        </div>
+        <div class="pair" id="portfolio"></div>
+      </section>
+      <section class="wrap block process" id="process">
+        <div class="mechanism">
+          <h2>Как мы <br />работаем</h2>
+          <div class="switch" aria-hidden="true">
+            <img src="/art/part0.webp" alt="" /><img
+              src="/art/part1.webp"
+              alt=""
+            /><img src="/art/part2.webp" alt="" /><img
+              src="/art/part3.webp"
+              alt=""
+            />
+          </div>
+        </div>
+        <ol>
+          <li>
+            <h3>Разбираем задачу</h3>
+            <p>Уточняем, кому нужен продукт и что он должен упростить.</p>
+          </li>
+          <li>
+            <h3>Собираем прототип</h3>
+            <p>Проверяем ключевой сценарий до начала разработки.</p>
+          </li>
+          <li>
+            <h3>Пишем код</h3>
+            <p>Показываем рабочую версию и собираем обратную связь.</p>
+          </li>
+          <li>
+            <h3>Запускаем</h3>
+            <p>Тестируем на разных устройствах и передаём проект.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="wrap block" id="team">
+        <div class="line">
+          <h2>Команда</h2>
+          <a href="#join" class="link">Вступить в команду</a>
+        </div>
+        <p>Ценим открытость и делимся опытом на разборе проектов.</p>
+        <div id="members"></div>
+        <p id="example">Пример состава команды</p>
+      </section>
+      <section class="wrap block pair" id="contact" aria-label="Заявки">
+        <form id="project" novalidate><h2>Заказать проект</h2></form>
+        <form id="join" novalidate><h2>Вступить в команду</h2></form>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap bar">
+        <a class="brand" href="#top">SpaceZ</a><a href="#projects">Проекты</a
+        ><a href="#team">Команда</a><a data-social="GitHub">GitHub</a
+        ><a data-social="Telegram">Telegram</a
+        ><a id="home" href="#top">Наверх</a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="dialogTitle">
+      <button class="close" aria-label="Закрыть">×</button>
+      <div id="detail"></div>
+    </dialog>
+  </body>
+</html>
