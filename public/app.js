@@ -125,7 +125,7 @@ document
   .forEach((a) => external(a, social[a.dataset.social]));
 $("#samples").hidden = !example;
 const route =
-  '<path pathLength="1" d="M215 352 C235 326 221 321 249 310 S275 310 295 300 S349 309 357 287 S385 284 369 255 C363 242 378 230 400 230 S447 245 445 215 S512 205 533 181" fill="none" stroke="#001eb8" stroke-width="7" stroke-linecap="round"/>';
+  '<path pathLength="1" d="M215 352 C235 326 221 321 249 310 S275 310 295 300 S349 309 357 287 S385 284 369 255 C363 242 378 230 400 230 S447 245 445 215 S512 205 533 181" fill="none" stroke="#4b267b" stroke-width="7" stroke-linecap="round"/>';
 const chair =
   '<path d="M254 175 C253 101 275 109 311 112 C379 118 345 180 394 178 C435 176 449 175 444 207 C439 249 433 249 397 254 L308 259 C250 262 270 211 254 175Z"/>';
 function visual(p) {
@@ -138,7 +138,7 @@ function visual(p) {
     (p.image === "route"
       ? '<svg viewBox="0 0 754 495">' +
         route +
-        '<circle r="15" cx="215" cy="352" fill="white" stroke="blue" stroke-width="7"/></svg>'
+        '<circle r="15" cx="215" cy="352" fill="white" stroke="#633396" stroke-width="7"/></svg>'
       : p.image === "chair"
         ? '<svg viewBox="0 0 755 495" fill="transparent">' + chair + "</svg>"
         : "") +
@@ -175,7 +175,7 @@ function demo(p, trigger) {
         } else
           detail.querySelector("svg").style.fill = [
             "transparent",
-            "#243dffa8",
+            "#8b45c5a8",
             "#9f624db5",
           ][i];
       }),

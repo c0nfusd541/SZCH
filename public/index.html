@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#050610" />
     <title>SpaceZ — сайты и приложения для бизнеса</title>
     <meta
       name="description"
@@ -20,6 +21,60 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body id="top">
+    <!-- Keep the keyboard legends opaque while removing the original light studio backdrop. -->
+    <svg
+      class="art-filters"
+      aria-hidden="true"
+      width="0"
+      height="0"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <filter id="violet" color-interpolation-filters="sRGB">
+          <feColorMatrix
+            values=".22 .24 .54 0 0  .33 .47 .19 0 0  .15 -.03 .85 0 0  0 0 0 1 0"
+          />
+        </filter>
+        <filter
+          id="cap"
+          color-interpolation-filters="sRGB"
+          primitiveUnits="objectBoundingBox"
+          x="0"
+          y="0"
+          width="1"
+          height="1"
+        >
+          <feColorMatrix
+            in="SourceGraphic"
+            result="silhouette"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.4 -.9 1.1 1.3 -.61"
+          />
+          <feFlood
+            x=".28"
+            y=".172"
+            width=".44"
+            height=".364"
+            flood-color="white"
+          />
+          <feComposite in2="silhouette" operator="over" result="face" />
+          <feColorMatrix
+            in="SourceGraphic"
+            x="0"
+            y=".565"
+            width="1"
+            height=".435"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 0 -10 5 -.47"
+          />
+          <feComposite in2="face" operator="over" result="mask" />
+          <feComposite in="SourceGraphic" in2="mask" operator="in" />
+        </filter>
+        <filter id="metal" color-interpolation-filters="sRGB">
+          <feColorMatrix
+            values=".55 .25 .12 0 0  .26 .53 .14 0 0  .2 .31 .54 0 0  -4 -3 0 7 -.16"
+          />
+        </filter>
+      </defs>
+    </svg>
     <header>
       <div class="wrap bar">
         <a class="brand" href="#top" aria-label="SpaceZ — наверх">SpaceZ</a>
