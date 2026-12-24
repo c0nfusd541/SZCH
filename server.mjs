@@ -1,22 +1,29 @@
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
+import { isIP } from "node:net";
+import { gzip } from "node:zlib";
+import { promisify } from "node:util";
 import { extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { forms, fields, problem } from "./public/validation.js";
+const compress = promisify(gzip);
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
   ".js": "text/javascript",
   ".webp": "image/webp",
+  ".wav": "audio/wav",
   ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
 };
 export function site({
   token = process.env.TELEGRAM_BOT_TOKEN,
   chat = process.env.TELEGRAM_CHAT_ID,
+  trustedProxy = process.env.TRUSTED_PROXY_IP,
   send = fetch,
 } = {}) {
   const hits = new Map();
+  const compressed = new Map();
   async function apply(req, res) {
     const reply = (status, error) => {
       res.writeHead(status, {
@@ -61,8 +68,11 @@ export function site({
         503,
         "Приём заявок пока не настроен. Данные сохранены в форме.",
       );
-    const ip = req.socket.remoteAddress,
-      now = Date.now();
+    const peer = req.socket.remoteAddress;
+    // Only the last address added by a single explicitly trusted proxy is authoritative.
+    const forwarded = req.headers["x-forwarded-for"]?.split(",").at(-1).trim();
+    const ip = trustedProxy && peer === trustedProxy && isIP(forwarded) ? forwarded : peer;
+    const now = Date.now();
     for (const [k, h] of hits) if (h.until < now) hits.delete(k);
     if (!hits.has(ip)) hits.set(ip, { until: now + 60000, count: 0 });
     if (++hits.get(ip).count > 5)
@@ -102,15 +112,33 @@ export function site({
     const mime = types[extname(file)];
     if (mime && /^\/(?:art\/)?[\w-]+\.[a-z0-9]+$/.test(file)) {
       try {
-        const body = await readFile(
-          new URL("./public" + file, import.meta.url),
-        );
-        res.writeHead(200, {
+        const url = new URL("./public" + file, import.meta.url);
+        const info = await stat(url);
+        const text = mime.startsWith("text/") || mime === "image/svg+xml";
+        const zip = text && /(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers["accept-encoding"] || "");
+        const etag = `W/"${info.size}-${info.mtimeMs}"`;
+        const headers = {
           "Content-Type": mime,
+          ETag: etag,
+          ...(text && { Vary: "Accept-Encoding" }),
           "Cache-Control": file.startsWith("/art/")
-            ? "public,max-age=86400"
+            ? "public,max-age=2592000"
             : "no-cache",
-        });
+        };
+        if (req.headers["if-none-match"] === etag) {
+          res.writeHead(304, headers);
+          return res.end();
+        }
+        let body;
+        if (zip) {
+          headers["Content-Encoding"] = "gzip";
+          const cached = compressed.get(file);
+          body = cached?.etag === etag ? cached.body : await compress(await readFile(url));
+          compressed.set(file, { etag, body });
+        } else {
+          body = await readFile(url);
+        }
+        res.writeHead(200, headers);
         return res.end(body);
       } catch {}
     }

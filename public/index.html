@@ -17,7 +17,14 @@
       crossorigin
       href="/art/cyrillic.woff2"
     />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/art/latin.woff2" />
+    <link rel="preload" as="image" media="(max-width: 740px)" fetchpriority="high"
+      imagesrcset="/art/screen-vectr-384.webp 384w, /art/screen-vectr-640.webp 640w, /art/screen-vectr-960.webp 960w, /art/screen-vectr.webp 1792w"
+      imagesizes="74vw" />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="modulepreload" href="/motion.js" />
+    <link rel="modulepreload" href="/content.js" />
+    <link rel="modulepreload" href="/validation.js" />
     <script type="module" src="/app.js"></script>
   </head>
   <body id="top">
@@ -97,7 +104,9 @@
             ><a class="link join" href="#join">Вступить в команду</a>
           </div>
         </div>
-        <div id="keys" role="group" aria-label="Клавиши SpaceZ"></div>
+        <div id="keys" role="group" aria-label="Клавиши SpaceZ">
+          <span class="aurora" aria-hidden="true"></span>
+        </div>
         <button
           id="sound"
           aria-label="Звук клавиш"
@@ -121,7 +130,6 @@
       <section id="projects" class="wrap block">
         <div class="line">
           <h2>Проекты</h2>
-          <strong id="samples">Примеры кейсов</strong>
         </div>
         <div class="pair" id="portfolio"></div>
       </section>
@@ -129,13 +137,10 @@
         <div class="mechanism">
           <h2>Как мы <br />работаем</h2>
           <div class="switch" aria-hidden="true">
-            <img src="/art/part0.webp" alt="" /><img
-              src="/art/part1.webp"
-              alt=""
-            /><img src="/art/part2.webp" alt="" /><img
-              src="/art/part3.webp"
-              alt=""
-            />
+            <img src="/art/part0.webp" width="348" height="237" loading="lazy" alt="" />
+            <img src="/art/part1.webp" width="159" height="103" loading="lazy" alt="" />
+            <img src="/art/part2.webp" width="92" height="83" loading="lazy" alt="" />
+            <img src="/art/part3.webp" width="279" height="205" loading="lazy" alt="" />
           </div>
         </div>
         <ol>
@@ -162,7 +167,12 @@
           <h2>Команда</h2>
           <a href="#join" class="link">Вступить в команду</a>
         </div>
-        <p>Ценим открытость и делимся опытом на разборе проектов.</p>
+        <p>
+          Мы — пятеро разработчиков из Оренбурга. Вместе прошли шесть крупных
+          хакатонов и за это время крепко подружились. Мы открыто обсуждаем
+          решения и делимся опытом на разборах. Сейчас активно разрабатываем
+          наш самый масштабный проект.
+        </p>
         <div id="members"></div>
       </section>
       <section class="wrap block pair" id="contact" aria-label="Заявки">

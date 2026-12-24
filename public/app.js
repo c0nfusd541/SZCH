@@ -1,6 +1,6 @@
-import { projects, members, social, example } from "./content.js";
+import { projects, members, social } from "./content.js";
 import { fields, forms, limits, problem } from "./validation.js";
-import { move } from "./motion.js";
+import { move, setupTeamKey } from "./motion.js";
 const $ = (s) => document.querySelector(s),
   dialog = $("dialog"),
   detail = $("#detail"),
@@ -12,6 +12,10 @@ function toggle(open) {
   menu.textContent = open ? "Закрыть" : "Меню";
 }
 menu.onclick = () => toggle(!nav.classList.contains("open"));
+document.addEventListener("focusin", (e) => {
+  if (nav.classList.contains("open") && e.target !== menu && !nav.contains(e.target))
+    toggle(false);
+});
 document.addEventListener("click", (e) => {
   if (e.target !== menu && nav.classList.contains("open")) toggle(false);
 });
@@ -22,16 +26,16 @@ document.addEventListener("keydown", (e) => {
   }
 });
 let source;
-function show(title, content, preview = "", trigger) {
+function show(title, content, preview = "", trigger, populate) {
   dialog.getAnimations().forEach((a) => a.cancel());
   source = trigger;
   detail.innerHTML =
     preview +
-    '<div class="copy"><h2 id="dialogTitle">' +
-    title +
-    "</h2>" +
+    '<div class="copy"><h2 id="dialogTitle"></h2>' +
     content +
     "</div>";
+  $("#dialogTitle").textContent = title;
+  populate?.(detail);
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   const from = trigger?.getBoundingClientRect();
@@ -98,7 +102,7 @@ dialog.onclick = (e) => {
   if (e.target === dialog) close();
 };
 function external(a, url) {
-  if (url) {
+  if (url && /^https?:\/\//i.test(url)) {
     a.href = url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -123,148 +127,112 @@ function external(a, url) {
 document
   .querySelectorAll("[data-social]")
   .forEach((a) => external(a, social[a.dataset.social]));
-$("#samples").hidden = !example;
-const route =
-  '<path pathLength="1" d="M215 352 C235 326 221 321 249 310 S275 310 295 300 S349 309 357 287 S385 284 369 255 C363 242 378 230 400 230 S447 245 445 215 S512 205 533 181" fill="none" stroke="#4b267b" stroke-width="7" stroke-linecap="round"/>';
-const chair =
-  '<path d="M254 175 C253 101 275 109 311 112 C379 118 345 180 394 178 C435 176 449 175 444 207 C439 249 433 249 397 254 L308 259 C250 262 270 211 254 175Z"/>';
-function visual(p) {
-  return (
-    '<div class="demo"><img src="/art/' +
-    p.image +
-    '.webp" alt="' +
-    p.title +
-    '">' +
-    (p.image === "route"
-      ? '<svg viewBox="0 0 754 495">' +
-        route +
-        '<circle r="15" cx="215" cy="352" fill="white" stroke="#633396" stroke-width="7"/></svg>'
-      : p.image === "chair"
-        ? '<svg viewBox="0 0 755 495" fill="transparent">' + chair + "</svg>"
-        : "") +
-    "</div>"
-  );
+function visual(p, full = false) {
+  const src = "/art/screen-" + p.image;
+  const dimensions = `width="${p.width}" height="${p.height}"`;
+  if (full) return `<div class="demo"><img src="${src}.webp" ${dimensions} alt=""></div>`;
+  const loading = p === projects[0] ? 'fetchpriority="high"' : 'loading="lazy"';
+  const phone = p.mobile
+    ? `<span class="device phone"><img width="546" height="1137" alt="" loading="lazy"
+        srcset="${src}-mobile-160.webp 160w, ${src}-mobile-320.webp 320w, ${src}-mobile.webp 546w"
+        sizes="(max-width: 740px) 18vw, min(9vw, 170px)" src="${src}-mobile-160.webp"></span>`
+    : "";
+  return `<span class="mockup ${p.image}">
+    <span class="device display"><img alt="" ${dimensions} ${loading}
+      srcset="${src}-384.webp 384w, ${src}-640.webp 640w, ${src}-960.webp 960w, ${src}.webp ${p.width}w"
+      sizes="(max-width: 740px) 74vw, min(37vw, 710px)" src="${src}-640.webp"></span>
+    ${phone}
+  </span>`;
 }
-function demo(p, trigger) {
+function projectLinks(p, container) {
   if (p.url) {
-    window.open(p.url, "_blank", "noopener");
-    return;
+    const site = document.createElement("a");
+    site.className = "link";
+    site.textContent = "Сайт проекта";
+    external(site, p.url);
+    container.append(site);
   }
-  show(
-    p.title,
-    "<p>" +
-      p.demo +
-      '</p><div class="choice">' +
-      p.options.map((x) => "<button>" + x + "</button>").join("") +
-      "</div>",
-    visual(p),
-    trigger,
-  );
-  const buttons = detail.querySelectorAll(".choice button");
-  buttons.forEach(
-    (button, i) =>
-      (button.onclick = () => {
-        buttons.forEach((b) => (b.ariaPressed = String(b === button)));
-        if (p.image === "route") {
-          const circle = detail.querySelector("circle"),
-            path = detail.querySelector("path");
-          const pt = path.getPointAtLength((path.getTotalLength() * i) / 2);
-          circle.setAttribute("cx", pt.x);
-          circle.setAttribute("cy", pt.y);
-          move(circle, [{ opacity: 0.2 }, { opacity: 1 }]);
-        } else
-          detail.querySelector("svg").style.fill = [
-            "transparent",
-            "#8b45c5a8",
-            "#9f624db5",
-          ][i];
-      }),
-  );
-  buttons[0].click();
+  if (p.repo) {
+    const repo = document.createElement("a");
+    repo.className = "link";
+    repo.textContent = "GitHub";
+    repo.setAttribute("aria-label", p.title + " на GitHub");
+    external(repo, p.repo);
+    container.append(repo);
+  }
 }
 projects.forEach((p) => {
   const article = document.createElement("article");
-  article.innerHTML =
-    '<button class="cover" aria-label="О кейсе ' +
-    p.title +
-    '">' +
-    visual(p) +
-    '</button><div class="summary"><h3>' +
-    p.title +
-    "</h3><p>Задача — " +
-    p.task[0].toLowerCase() +
-    p.task.slice(1) +
-    "</p><p>Решение — " +
-    p.solution[0].toLowerCase() +
-    p.solution.slice(1) +
-    "</p><p>" +
-    p.stack +
-    '</p><div class="actions"><button class="link">О кейсе</button><button class="link">Демо</button></div></div>';
-  const [cover, more, tryIt] = article.querySelectorAll("button");
+  article.innerHTML = `
+    <button class="cover">${visual(p)}</button>
+    <div class="summary">
+      <h3></h3>
+      <p></p>
+      <div class="actions"><button class="link">О кейсе</button></div>
+    </div>`;
+  const [cover, more] = article.querySelectorAll("button");
+  article.querySelector("h3").textContent = p.title;
+  article.querySelector("p").textContent = p.summary;
+  for (const button of [cover, more]) button.setAttribute("aria-label", "О кейсе " + p.title);
+  projectLinks(p, article.querySelector(".actions"));
   cover.onclick = more.onclick = () => {
     show(
       p.title,
-      "<p>" +
-        p.description +
-        "</p><p>" +
-        p.stack +
-        '</p><button class="btn">Демо</button>',
-      visual(p),
+      `<p><strong>Задача.</strong> </p>
+       <p><strong>Решение.</strong> </p>
+       <p class="stack"><strong>Стек.</strong> </p>
+       <div class="actions"></div>`,
+      visual(p, true),
       cover,
+      (panel) => {
+        panel.querySelector("img").alt = "Интерфейс проекта " + p.title;
+        const [task, solution, stack] = panel.querySelectorAll("p");
+        task.append(p.task);
+        solution.append(p.solution);
+        stack.append(p.stack);
+        projectLinks(p, panel.querySelector(".actions"));
+      },
     );
-    detail.querySelector(".btn").onclick = () => demo(p, cover);
   };
-  tryIt.onclick = () => demo(p, cover);
   $("#portfolio").append(article);
 });
-const symbols = [
-  '<path d="M175 54 Q191 19 215 41 T239 30"/>',
-  '<path d="M147 73 L114 92 L135 120"/><path d="M181 82 L202 112 L169 129"/>',
-  '<ellipse cx="160" cy="79" rx="34" ry="13" transform="rotate(14 160 79)"/><path d="M121 95 Q142 123 185 115"/><path d="M115 117 Q133 142 179 137"/>',
-  '<path d="M117 96 L137 120 L199 87"/>',
-];
+const team = $("#members");
+function showMember(button) {
+  const opening = button.ariaExpanded !== "true";
+  for (const role of team.querySelectorAll(".role")) {
+    const expanded = opening && role === button;
+    role.ariaExpanded = String(expanded);
+    document.getElementById(role.getAttribute("aria-controls")).inert = !expanded;
+  }
+}
 members.forEach((m, i) => {
   const item = document.createElement("div");
   item.className = "member";
-  item.dataset.icon = m.icon;
   item.innerHTML = `
     <button class="role" aria-controls="bio${i}" aria-expanded="false">
       <span class="symbol" aria-hidden="true">
-        <img src="/art/role${m.icon}.webp" alt="" width="304" height="312">
-        <svg viewBox="0 0 304 312">${symbols[m.icon]}</svg>
+        <img src="/art/role${m.icon}.webp" alt="" width="304" height="312" loading="lazy">
       </span>
-      ${m.name}
     </button>
-    <p lang="en">${m.role}</p>
-    <div hidden class="bio" id="bio${i}">
-      <p>${m.bio}</p>
-      ${m.url ? '<a class="link">' + m.contact + "</a>" : '<a class="link" href="#contact">Связаться с командой</a>'}
+    <p lang="en"></p>
+    <div inert class="bio" id="bio${i}">
+      <div>
+        <p></p>
+        <a class="link" href="#contact">Связаться с командой</a>
+      </div>
     </div>`;
-  if (m.url) external(item.querySelector("a"), m.url);
-  const b = item.querySelector("button"),
-    bio = item.lastElementChild;
-  b.onpointerenter = (e) => {
-    if (e.pointerType === "mouse")
-      move(
-        b.querySelector("img"),
-        [
-          { transform: "translateY(-5px)" },
-          { transform: "translateY(2%)" },
-          { transform: "translateY(-5px)" },
-        ],
-        250,
-      );
-  };
-  b.onclick = () => {
-    bio.hidden = !bio.hidden;
-    b.ariaExpanded = String(!bio.hidden);
-    if (!bio.hidden)
-      move(bio, [
-        { opacity: 0, transform: "translateY(-6px)" },
-        { opacity: 1, transform: "none" },
-      ]);
-  };
-  $("#members").append(item);
+  item.querySelector("[lang]").textContent = m.role;
+  item.querySelector(".bio p").textContent = m.bio;
+  if (m.url) {
+    const link = item.querySelector("a");
+    link.textContent = m.contact;
+    external(link, m.url);
+  }
+  const button = item.querySelector("button");
+  setupTeamKey(button, m.icon, i);
+  button.append(m.name);
+  button.onclick = () => showMember(button);
+  team.append(item);
 });
 for (const [type, keys] of Object.entries(forms)) {
   const form = $("#" + type);
@@ -304,7 +272,7 @@ for (const [type, keys] of Object.entries(forms)) {
         })
         .join("") +
       (type === "project"
-        ? '<img class="enter" src="/art/enter.webp" alt="">'
+        ? '<img class="enter" src="/art/enter.webp" width="170" height="191" loading="lazy" alt="">'
         : "") +
       '<button class="btn">Отправить заявку</button><div class="status" role="status"></div>';
     const inputs = keys.map((k) => form.elements[k]);

@@ -29,7 +29,18 @@ export function problem(key, value) {
     )
   )
     return "Укажите @username или адрес почты";
-  if (key === "portfolio" && !/^https?:\/\/[^\s/]+\.[^\s/]+\S*$/i.test(v))
-    return "Нужна ссылка с https://";
+  if (key === "portfolio") {
+    const error = "Укажите полный адрес с https:// или http://";
+    if (!/^https?:\/\/[^/?#\s]+/i.test(v) || /[\s\\]/.test(v)) return error;
+    try {
+      const { hostname, username, password } = new URL(v);
+      const labels = hostname.split(".");
+      if (username || password || labels.length < 2 || hostname.length > 253 ||
+          labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)))
+        return error;
+    } catch {
+      return error;
+    }
+  }
   return "";
 }
