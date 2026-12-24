@@ -251,7 +251,9 @@ for (const [type, keys] of Object.entries(forms)) {
               k +
               '" maxlength="' +
               limits[k] +
-              '" required aria-describedby="' +
+              '" required aria-labelledby="' +
+              id +
+              'Label" aria-describedby="' +
               id +
               'Error"';
           return (
@@ -263,11 +265,11 @@ for (const [type, keys] of Object.entries(forms)) {
                 ' autocomplete="' +
                 (k === "name" ? "name" : "off") +
                 '">') +
-            "<span>" +
+            '<span id="' + id + 'Label">' +
             fields[k] +
             '</span><small id="' +
             id +
-            'Error"></small></label>'
+            'Error" aria-live="polite"></small></label>'
           );
         })
         .join("") +
@@ -284,7 +286,8 @@ for (const [type, keys] of Object.entries(forms)) {
         if (err) first ??= input;
         if (all || input.dataset.touched) {
           input.setAttribute("aria-invalid", String(!!err));
-          input.parentElement.lastElementChild.textContent = err;
+          const message = input.parentElement.lastElementChild;
+          if (message.textContent !== err) message.textContent = err;
         }
       }
       form.classList.toggle("ready", !first);
@@ -316,7 +319,7 @@ for (const [type, keys] of Object.entries(forms)) {
       btn.disabled = true;
       form.classList.add("busy");
       inputs.forEach((input) => (input.readOnly = true));
-      status.textContent = "";
+      status.textContent = "Отправляем заявку…";
       try {
         const res = await fetch("/api/apply", {
           method: "POST",

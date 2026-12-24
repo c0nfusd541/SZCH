@@ -1,8 +1,8 @@
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = () => document.documentElement.classList.contains("still");
 const hover = matchMedia("(hover:hover) and (pointer:fine)");
 const ease = "cubic-bezier(.23,1,.32,1)";
 export function move(el, frames, duration = 200, delay = 0) {
-  if (!reduce.matches)
+  if (!reduced())
     return el.animate(frames, {
       duration,
       delay,
@@ -24,7 +24,7 @@ function centerLight() {
   aurora.style.removeProperty("--light-offset");
 }
 hero.addEventListener("pointermove", (event) => {
-  if (reduce.matches || !hover.matches || event.pointerType === "touch") return;
+  if (reduced() || !hover.matches || event.pointerType === "touch") return;
   cancelAnimationFrame(lightFrame);
   lightFrame = requestAnimationFrame(() => {
     const rect = hero.getBoundingClientRect();
@@ -35,7 +35,6 @@ hero.addEventListener("pointermove", (event) => {
 });
 hero.addEventListener("pointerleave", centerLight);
 window.addEventListener("blur", centerLight);
-reduce.addEventListener("change", centerLight);
 hover.addEventListener("change", centerLight);
 
 const boxes = [
@@ -242,7 +241,7 @@ function manual(i, hold = false) {
 }
 function type() {
   finish();
-  if (reduce.matches) return;
+  if (reduced()) return;
   brand.textContent = "";
   brand.classList.add("typing");
   [300, 450, 570, 710, 830, 1050].forEach((time, i) => {
@@ -317,10 +316,10 @@ function scroll() {
     (stage.bottom < 0 || stage.top > innerHeight) &&
     last >= 0 &&
     last === (stage.bottom < 0 ? 1 : 0) &&
-    !reduce.matches
+    !reduced()
   )
     return;
-  if (reduce.matches) {
+  if (reduced()) {
     parts.forEach((img) => {
       img.style.transform = "";
       img.style.opacity = "";
@@ -366,10 +365,15 @@ function schedule() {
 }
 addEventListener("scroll", schedule, { passive: true });
 addEventListener("resize", schedule);
-reduce.onchange = () => {
-  finish();
+addEventListener("accesschange", () => {
+  if (reduced()) {
+    centerLight();
+    finish();
+    document.getAnimations().forEach(animation => animation.cancel());
+  }
+  last = -1;
   schedule();
-};
+});
 schedule();
 const observer = new IntersectionObserver(
   (entries) =>

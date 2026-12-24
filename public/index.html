@@ -21,6 +21,7 @@
     <link rel="preload" as="image" media="(max-width: 740px)" fetchpriority="high"
       imagesrcset="/art/screen-vectr-384.webp 384w, /art/screen-vectr-640.webp 640w, /art/screen-vectr-960.webp 960w, /art/screen-vectr.webp 1792w"
       imagesizes="74vw" />
+    <script src="/access.js"></script>
     <link rel="stylesheet" href="/style.css" />
     <link rel="modulepreload" href="/motion.js" />
     <link rel="modulepreload" href="/content.js" />
@@ -82,9 +83,28 @@
         </filter>
       </defs>
     </svg>
+    <a class="skip" href="#content">К основному содержанию</a>
     <header>
       <div class="wrap bar">
         <a class="brand" href="#top" aria-label="SpaceZ — наверх">SpaceZ</a>
+        <button id="access" popovertarget="settings" aria-label="Доступность" title="Доступность">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+            <circle cx="12" cy="4" r="2" fill="currentColor" stroke="none"/>
+            <path d="M4 8 12 9 20 8 M12 9v5m-4 7 4-7 4 7"/>
+          </svg>
+          <span>Доступность</span>
+        </button>
+        <section popover id="settings" aria-labelledby="settings-title">
+          <div class="settings-head">
+            <h2 id="settings-title">Доступность</h2>
+            <button popovertarget="settings" popovertargetaction="hide" aria-label="Закрыть настройки">×</button>
+          </div>
+          <label><input type="checkbox" id="adaptive-colors"><span>Режим для дальтоников<small>Голубые ссылки и янтарные предупреждения</small></span></label>
+          <label><input type="checkbox" id="contrast"><span>Высокий контраст<small>Чёрный фон и чёткие границы</small></span></label>
+          <label><input type="checkbox" id="readable"><span>Крупный текст<small>Увеличенные подписи и интервалы</small></span></label>
+          <label><input type="checkbox" id="still"><span>Без анимаций<small id="motion-hint">Отключить движение и плавную прокрутку</small></span></label>
+          <button id="reset-access">Сбросить настройки</button>
+        </section>
         <button id="menu" aria-controls="links" aria-expanded="false">
           Меню
         </button>
@@ -94,7 +114,7 @@
         </nav>
       </div>
     </header>
-    <main>
+    <main id="content" tabindex="-1">
       <section class="wrap hero" aria-labelledby="title">
         <div class="pitch">
           <h1 id="title">Сайты<br />и приложения<br />для бизнеса.</h1>

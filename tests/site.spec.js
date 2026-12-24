@@ -7,6 +7,68 @@ test.beforeAll(async () => {
   url = "http://127.0.0.1:" + server.address().port;
 });
 test.afterAll(() => server.close());
+test("display preferences work by keyboard, persist and respect system motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(url);
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#content")).toBeFocused();
+  const trigger = page.locator("#access");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#settings button").first()).toBeFocused();
+  for (const id of ["adaptive-colors", "contrast", "readable", "still"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#" + id)).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(page.locator("html")).toHaveClass(new RegExp(id));
+  }
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.reload();
+  const glow = () => page.locator(".aurora").evaluate(el => getComputedStyle(el, "::before").animationName);
+  await expect.poll(glow).toBe("none");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  await trigger.click();
+  await expect(page.locator("#settings input:checked")).toHaveCount(4);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("#reset-access").click();
+  await expect(page.locator("#still")).toBeDisabled();
+  await expect(page.locator("#settings input:checked")).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("#still")).not.toBeChecked();
+  await expect.poll(glow).toBe("arc-light");
+});
+test("large text never shrinks the mobile intro or team labels", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 900 });
+  await page.goto(url);
+  const sizes = () => page.locator(".pitch p, .pitch .btn, .member > p, #team .line a")
+    .evaluateAll(nodes => nodes.map(node => parseFloat(getComputedStyle(node).fontSize)));
+  const before = await sizes();
+  await page.locator("#access").click();
+  await page.locator("#readable").check();
+  const after = await sizes();
+  expect(before).toHaveLength(8);
+  after.forEach((size, i) => expect(size).toBeGreaterThan(before[i]));
+});
+test("combined display settings fit narrow screens and preserve form errors", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(url);
+  await page.locator("#access").click();
+  for (const box of await page.locator("#settings input").all()) await box.check();
+  await page.keyboard.press("Escape");
+  await page.locator("#join button").click();
+  await expect(page.locator("#joinname")).toBeFocused();
+  await expect(page.locator("#joinnameError")).toHaveText("Заполните поле");
+  for (const width of [320, 390, 740, 741, 960, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(await page.evaluate(() => document.querySelector(".pitch").getBoundingClientRect().bottom
+      <= document.querySelector(".hero").getBoundingClientRect().bottom)).toBe(true);
+  }
+});
 test("only the cap travels while a key is held", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(url);
@@ -165,9 +227,10 @@ for (const width of [390, 1366]) {
       ["ФСП", "pisunchik-3"],
       ["Рокетка", "Roketka"],
       ["СпортВместе", "pisun-2"],
-      ["SpaceZ", "OrenIT_SpaceZ"],
+      ["SpaceEdu", "OrenIT_SpaceZ"],
     ];
     await expect(page.locator("article h3")).toHaveText(cases.map(([title]) => title));
+    await expect(page.locator("article").last().locator(".summary p")).toContainText("SpaceEdu");
     for (const [i, [title, repo]] of cases.entries()) {
       const article = page.locator("article").nth(i);
       await article.scrollIntoViewIfNeeded();
